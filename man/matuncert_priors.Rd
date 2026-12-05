@@ -3,7 +3,7 @@
 \docType{data}
 \name{matuncert_priors}
 \alias{matuncert_priors}
-\title{Built-in Empirical Matrix Uncertainty Priors}
+\title{Built-in Empirical Matrix Discrepancy Priors}
 \format{
 A named list of 4 \code{matuncert_prior} objects.
 }
@@ -15,12 +15,6 @@ matuncert_priors
 }
 \description{
 A named list of four pre-calibrated \code{matuncert_prior} objects derived
-from matched-library clinical and SEQC reference cohorts:
-\describe{
-  \item{pathway_dee2_recount3}{Hallmark pathway reference-SD prior fitted on 6 historical DEE2 vs recount3 clinical cohorts (299 pathway gaps).}
-  \item{pathway_ncbi_ood}{Hallmark pathway reference-SD prior fitted on NCBI-involved external cohorts (GSE89408, GSE142025).}
-  \item{gene_deseq2_lfc}{Gene-level DESeq2 log2 fold-change matrix uncertainty prior calibrated across 4 clinical cohorts (GSE63979, GSE89408, GSE109142, GSE95587).}
-  \item{gene_seqc_log2}{Gene-level log2 ratio matrix uncertainty prior grounded in SEQC preparation-block holdouts (tau = 0.16 log2 units).}
-}
+from matched-library clinical and SEQC reference cohorts.
 }
 \keyword{datasets}

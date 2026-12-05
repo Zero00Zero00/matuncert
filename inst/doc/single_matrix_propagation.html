@@ -356,72 +356,38 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 
 
-<div id="overview" class="section level2">
-<h2>Overview</h2>
-<p>In routine practice, researchers frequently borrow effect sizes from a <strong>single</strong> public RNA-seq matrix without re-quantifying raw reads. <code>matuncert</code> bundles source-pair stratified empirical priors calibrated from matched-library clinical and SEQC cohorts, enabling automatic uncertainty propagation into intervals, threshold selection (MRSP), meta-analysis, and paired sample-size planning.</p>
-</div>
-<div id="conformal-calibrated-single-matrix-intervals" class="section level2">
-<h2>1. Conformal-Calibrated Single-Matrix Intervals</h2>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true"></a>pr &lt;-<span class="st"> </span><span class="kw">get_builtin_prior</span>(<span class="st">&quot;pathway_dee2_recount3&quot;</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true"></a>iv &lt;-<span class="st"> </span><span class="kw">propagate_interval</span>(</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true"></a>  <span class="dt">estimate =</span> <span class="kw">c</span>(<span class="fl">0.85</span>, <span class="fl">-0.42</span>, <span class="fl">0.15</span>),</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true"></a>  <span class="dt">se_samp =</span> <span class="kw">c</span>(<span class="fl">0.10</span>, <span class="fl">0.12</span>, <span class="fl">0.08</span>),</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true"></a>  <span class="dt">prior =</span> pr,</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true"></a>  <span class="dt">feature =</span> <span class="kw">c</span>(<span class="st">&quot;HALLMARK_INTERFERON_GAMMA_RESPONSE&quot;</span>, <span class="st">&quot;HALLMARK_OXIDATIVE_PHOSPHORYLATION&quot;</span>, <span class="st">&quot;HALLMARK_MYC_TARGETS_V1&quot;</span>),</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true"></a>  <span class="dt">method =</span> <span class="st">&quot;conformal&quot;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true"></a>  <span class="dt">method =</span> <span class="st">&quot;empirical_loso&quot;</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true"></a>)</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true"></a>iv[, <span class="kw">c</span>(<span class="st">&quot;feature&quot;</span>, <span class="st">&quot;estimate&quot;</span>, <span class="st">&quot;tau_mat&quot;</span>, <span class="st">&quot;muf&quot;</span>, <span class="st">&quot;lower&quot;</span>, <span class="st">&quot;upper&quot;</span>)]</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true"></a>iv[, <span class="kw">c</span>(<span class="st">&quot;feature&quot;</span>, <span class="st">&quot;estimate&quot;</span>, <span class="st">&quot;tau_mat&quot;</span>, <span class="st">&quot;muf&quot;</span>, <span class="st">&quot;lower&quot;</span>, <span class="st">&quot;upper&quot;</span>, <span class="st">&quot;target&quot;</span>)]</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true"></a><span class="co">#&gt;                              feature estimate   tau_mat       muf      lower</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true"></a><span class="co">#&gt; 1 HALLMARK_INTERFERON_GAMMA_RESPONSE     0.85 0.1458630 0.6802662  0.3952057</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true"></a><span class="co">#&gt; 2 HALLMARK_OXIDATIVE_PHOSPHORYLATION    -0.42 0.1924281 0.7199999 -1.0031919</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true"></a><span class="co">#&gt; 3            HALLMARK_MYC_TARGETS_V1     0.15 0.1481969 0.7743485 -0.2830920</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true"></a><span class="co">#&gt;       upper</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true"></a><span class="co">#&gt; 1 1.3047943</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true"></a><span class="co">#&gt; 2 0.1631919</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true"></a><span class="co">#&gt; 3 0.5830920</span></span></code></pre></div>
-</div>
-<div id="matrix-robust-threshold-selection-mrsp" class="section level2">
-<h2>2. Matrix-Robust Threshold Selection (MRSP)</h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true"></a>pr_gene &lt;-<span class="st"> </span><span class="kw">get_builtin_prior</span>(<span class="st">&quot;gene_seqc_log2&quot;</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true"></a>th &lt;-<span class="st"> </span><span class="kw">propagate_threshold</span>(</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true"></a>  <span class="dt">estimate =</span> <span class="kw">c</span>(<span class="op">-</span><span class="fl">1.15</span>, <span class="fl">-0.88</span>, <span class="fl">-0.62</span>),</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true"></a>  <span class="dt">se_samp =</span> <span class="kw">c</span>(<span class="fl">0.08</span>, <span class="fl">0.10</span>, <span class="fl">0.10</span>),</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true"></a>  <span class="dt">cutoff =</span> <span class="kw">log2</span>(<span class="fl">1.5</span>),</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true"></a>  <span class="dt">prior =</span> pr_gene,</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true"></a>  <span class="dt">feature =</span> <span class="kw">c</span>(<span class="st">&quot;MT-ND3&quot;</span>, <span class="st">&quot;MT-ND4&quot;</span>, <span class="st">&quot;MT-ND1&quot;</span>),</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true"></a>  <span class="dt">direction =</span> <span class="st">&quot;negative&quot;</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true"></a>)</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true"></a>th[, <span class="kw">c</span>(<span class="st">&quot;feature&quot;</span>, <span class="st">&quot;estimate&quot;</span>, <span class="st">&quot;naive_call&quot;</span>, <span class="st">&quot;mrsp&quot;</span>, <span class="st">&quot;robust_call&quot;</span>, <span class="st">&quot;tipping_shift&quot;</span>)]</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true"></a><span class="co">#&gt;   feature estimate naive_call      mrsp robust_call tipping_shift</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true"></a><span class="co">#&gt; 1  MT-ND3    -1.15       TRUE 0.9992075        TRUE     0.5650375</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true"></a><span class="co">#&gt; 2  MT-ND4    -0.88       TRUE 0.9410555        TRUE     0.2950375</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true"></a><span class="co">#&gt; 3  MT-ND1    -0.62       TRUE 0.5736593       FALSE     0.0350375</span></span></code></pre></div>
-</div>
-<div id="matrix-aware-meta-analysis-and-paired-sample-size-planning" class="section level2">
-<h2>3. Matrix-Aware Meta-Analysis and Paired Sample-Size Planning</h2>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true"></a>mt &lt;-<span class="st"> </span><span class="kw">propagate_meta</span>(</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true"></a>  <span class="dt">yi =</span> <span class="kw">c</span>(<span class="fl">0.18</span>, <span class="fl">0.22</span>, <span class="fl">0.40</span>, <span class="fl">0.36</span>),</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true"></a>  <span class="dt">vi =</span> <span class="kw">rep</span>(<span class="fl">0.01</span>, <span class="dv">4</span>),</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true"></a>  <span class="dt">matrix_source =</span> <span class="kw">c</span>(<span class="st">&quot;recount3&quot;</span>, <span class="st">&quot;recount3&quot;</span>, <span class="st">&quot;DEE2&quot;</span>, <span class="st">&quot;DEE2&quot;</span>),</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true"></a>  <span class="dt">ref_source =</span> <span class="st">&quot;recount3&quot;</span>,</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true"></a>  <span class="dt">tau2_mat =</span> pr<span class="op">$</span>tau2_global</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true"></a>)</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true"></a><span class="kw">c</span>(<span class="dt">std_est =</span> mt<span class="op">$</span>standard<span class="op">$</span>estimate, <span class="dt">mupi_est =</span> mt<span class="op">$</span>mupi<span class="op">$</span>estimate, <span class="dt">ci_inflation =</span> mt<span class="op">$</span>ci_inflation)</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true"></a><span class="co">#&gt;      std_est     mupi_est ci_inflation </span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true"></a><span class="co">#&gt;    0.2900000    0.2355924    1.1898576</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true"></a></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true"></a>pl &lt;-<span class="st"> </span><span class="kw">propagate_planning</span>(<span class="dt">delta_obs =</span> <span class="fl">10.31</span>, <span class="dt">sd_obs =</span> <span class="fl">5.72</span>, <span class="dt">tau_delta =</span> <span class="fl">0.28</span>, <span class="dt">tau_sd =</span> <span class="fl">0.15</span>, <span class="dt">rho =</span> <span class="fl">0.85</span>)</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true"></a><span class="kw">c</span>(<span class="dt">n_nominal =</span> pl<span class="op">$</span>n_nominal, <span class="dt">n_robust_95 =</span> pl<span class="op">$</span>n_robust_<span class="dv">95</span>)</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true"></a><span class="co">#&gt;   n_nominal n_robust_95 </span></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true"></a><span class="co">#&gt;           3           3</span></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true"></a><span class="kw">head</span>(pl<span class="op">$</span>power_curve, <span class="dv">5</span>)</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true"></a><span class="co">#&gt;   attenuation_frac attenuated_delta achieved_power</span></span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true"></a><span class="co">#&gt; 1             0.00          10.3100      0.8000000</span></span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true"></a><span class="co">#&gt; 2             0.05           9.7945      0.7585176</span></span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true"></a><span class="co">#&gt; 3             0.10           9.2790      0.7127589</span></span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true"></a><span class="co">#&gt; 4             0.15           8.7635      0.6632624</span></span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true"></a><span class="co">#&gt; 5             0.20           8.2480      0.6107615</span></span></code></pre></div>
-</div>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true"></a><span class="co">#&gt; 1 HALLMARK_INTERFERON_GAMMA_RESPONSE     0.85 0.1454935 0.6791618  0.3928096</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true"></a><span class="co">#&gt; 2 HALLMARK_OXIDATIVE_PHOSPHORYLATION    -0.42 0.1921481 0.7194126 -1.0066611</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true"></a><span class="co">#&gt; 3            HALLMARK_MYC_TARGETS_V1     0.15 0.1477536 0.7732999 -0.2851153</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true"></a><span class="co">#&gt;       upper                target</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true"></a><span class="co">#&gt; 1 1.3071904 observed_substitution</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true"></a><span class="co">#&gt; 2 0.1666611 observed_substitution</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true"></a><span class="co">#&gt; 3 0.5851153 observed_substitution</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true"></a>pr_gene &lt;-<span class="st"> </span><span class="kw">get_builtin_prior</span>(<span class="st">&quot;gene_seqc_log2&quot;</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true"></a>th &lt;-<span class="st"> </span><span class="kw">propagate_threshold</span>(</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true"></a>  <span class="dt">estimate =</span> <span class="kw">c</span>(<span class="op">-</span><span class="fl">1.15</span>, <span class="fl">-0.88</span>, <span class="fl">-0.62</span>),</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true"></a>  <span class="dt">se_samp =</span> <span class="kw">c</span>(<span class="fl">0.08</span>, <span class="fl">0.10</span>, <span class="fl">0.10</span>),</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true"></a>  <span class="dt">cutoff =</span> <span class="kw">log2</span>(<span class="fl">1.5</span>),</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true"></a>  <span class="dt">prior =</span> pr_gene,</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true"></a>  <span class="dt">feature =</span> <span class="kw">c</span>(<span class="st">&quot;MT-ND3&quot;</span>, <span class="st">&quot;MT-ND4&quot;</span>, <span class="st">&quot;MT-ND1&quot;</span>),</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true"></a>  <span class="dt">direction =</span> <span class="st">&quot;negative&quot;</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true"></a>)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true"></a>th[, <span class="kw">c</span>(<span class="st">&quot;feature&quot;</span>, <span class="st">&quot;estimate&quot;</span>, <span class="st">&quot;naive_call&quot;</span>, <span class="st">&quot;mrsp&quot;</span>, <span class="st">&quot;robust_call&quot;</span>, <span class="st">&quot;tipping_shift&quot;</span>)]</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true"></a><span class="co">#&gt;   feature estimate naive_call      mrsp robust_call tipping_shift</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true"></a><span class="co">#&gt; 1  MT-ND3    -1.15       TRUE 0.9992075        TRUE     0.5650375</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true"></a><span class="co">#&gt; 2  MT-ND4    -0.88       TRUE 0.9410555        TRUE     0.2950375</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true"></a><span class="co">#&gt; 3  MT-ND1    -0.62       TRUE 0.5736593       FALSE     0.0350375</span></span></code></pre></div>
 
 
 

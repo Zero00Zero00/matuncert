@@ -2,7 +2,7 @@
 % Please edit documentation in R/propagate.R
 \name{propagate_threshold}
 \alias{propagate_threshold}
-\title{Matrix-Robust Threshold Selection Probability (MRSP) and Tipping Point}
+\title{Model-Based Signed Threshold Retention Score (MRSP) and Tipping Point}
 \usage{
 propagate_threshold(
   estimate,
@@ -11,7 +11,7 @@ propagate_threshold(
   prior,
   feature = NULL,
   direction = c("two_sided", "negative", "positive"),
-  scale_mode = c("eb_normal", "conformal"),
+  scale_mode = c("eb_normal", "empirical_loso", "conformal"),
   mrsp_cutoff = 0.8
 )
 }
@@ -20,26 +20,28 @@ propagate_threshold(
 
 \item{se_samp}{Numeric scalar or vector of sampling standard errors.}
 
-\item{cutoff}{Positive magnitude threshold (e.g., \code{log2(1.5)} or \code{1.0}).}
+\item{cutoff}{Positive magnitude threshold.}
 
 \item{prior}{A \code{matuncert_prior} object.}
 
 \item{feature}{Optional character vector of feature identifiers.}
 
-\item{direction}{One of \code{"two_sided"}, \code{"negative"}, or \code{"positive"}.}
+\item{direction}{One of \code{"two_sided"} (same-sign retention beyond \code{cutoff}),
+\code{"negative"}, or \code{"positive"}.}
 
-\item{scale_mode}{One of \code{"eb_normal"} or \code{"conformal"}.}
+\item{scale_mode}{One of \code{"eb_normal"} or \code{"empirical_loso"}.}
 
-\item{mrsp_cutoff}{Posterior probability threshold for robust calls (default \code{0.80}).}
+\item{mrsp_cutoff}{Threshold on retention score for \code{robust_call} (default \code{0.80}).}
 }
 \value{
 Data frame with \code{naive_call}, \code{mrsp}, \code{robust_call}, and \code{tipping_shift}.
 }
 \description{
-Computes the posterior probability that an effect size remains beyond a
-target decision cutoff after propagating both sampling error and matrix uncertainty.
+Computes a model-based signed retention score estimating the probability that
+a single-matrix effect retains its direction and exceeds \code{cutoff} under
+combined sampling error and matrix discrepancy variance.
 }
 \examples{
 pr <- get_builtin_prior("gene_seqc_log2")
-propagate_threshold(c(-1.1, -0.62), c(0.08, 0.09), log2(1.5), pr, direction = "negative")
+propagate_threshold(c(-1.1, 0.0), c(0.08, 10.0), log2(1.5), pr, direction = "two_sided")
 }

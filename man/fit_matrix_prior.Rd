@@ -2,14 +2,15 @@
 % Please edit documentation in R/prior.R
 \name{fit_matrix_prior}
 \alias{fit_matrix_prior}
-\title{Fit Empirical-Bayes and Conformal Matrix Uncertainty Prior}
+\title{Fit Empirical-Bayes and Study-Held-Out Matrix Discrepancy Prior}
 \usage{
 fit_matrix_prior(
   train_df,
   alpha = 0.05,
   kappa0 = 5,
   df_t = 4,
-  source_pair = "custom"
+  source_pair = "custom",
+  se_missing = c("warn_zero", "error")
 )
 }
 \arguments{
@@ -22,15 +23,19 @@ and optionally \code{se_gap}.}
 
 \item{df_t}{Degrees of freedom for heavy-tail Student-t prior (default \code{4}).}
 
-\item{source_pair}{Optional character label naming the matrix source pair.}
+\item{source_pair}{Character label naming the matrix source pair.}
+
+\item{se_missing}{Strategy when \code{se_gap} is missing or non-finite:
+\code{"warn_zero"} (default) or \code{"error"}.}
 }
 \value{
 An object of class \code{matuncert_prior}.
 }
 \description{
-Estimates global and feature-specific matrix uncertainty variance using
-DerSimonian-Laird style moment denoising, empirical-Bayes shrinkage, and
-leave-one-study-out (LOSO) conformal calibration.
+Estimates global and feature-specific matrix discrepancy second moments
+(and signed mean bias / residual variance) using moment denoising
+\code{max(mean(gap^2 - se_gap^2), 1e-8)}, empirical-Bayes shrinkage, and
+leave-one-study-out (LOSO) empirical calibration.
 }
 \examples{
 set.seed(1)

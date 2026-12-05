@@ -2,39 +2,47 @@
 % Please edit documentation in R/propagate.R
 \name{propagate_interval}
 \alias{propagate_interval}
-\title{Propagate Matrix Uncertainty into Single-Matrix Effect-Size Intervals}
+\title{Propagate Matrix Uncertainty into Single-Matrix Prediction or Effect Intervals}
 \usage{
 propagate_interval(
   estimate,
   se_samp,
   prior,
   feature = NULL,
-  method = c("conformal", "eb_normal", "eb_t", "conformal_study"),
-  alpha = 0.05
+  method = c("empirical_loso", "eb_normal", "eb_t", "empirical_loso_study", "conformal",
+    "conformal_study"),
+  target = c("observed_substitution", "latent_effect"),
+  alpha = 0.05,
+  source_pair = NULL
 )
 }
 \arguments{
 \item{estimate}{Numeric vector of observed single-matrix effect estimates.}
 
-\item{se_samp}{Numeric scalar or vector of single-matrix sampling standard errors.}
+\item{se_samp}{Numeric scalar or vector of sampling standard errors (or gap SE for substitution).}
 
 \item{prior}{A \code{matuncert_prior} object.}
 
 \item{feature}{Optional character vector of feature or pathway identifiers.}
 
-\item{method}{One of \code{"conformal"}, \code{"eb_normal"}, \code{"eb_t"}, or \code{"conformal_study"}.}
+\item{method}{One of \code{"empirical_loso"} (alias \code{"conformal"}),
+\code{"eb_normal"}, \code{"eb_t"}, or \code{"empirical_loso_study"}.}
+
+\item{target}{Estimand label: \code{"observed_substitution"} (predicting matched
+alternative-matrix observation) or \code{"latent_effect"} (model-based target effect).}
 
 \item{alpha}{Significance level (default \code{0.05}).}
+
+\item{source_pair}{Optional source-pair label checked against \code{prior$source_pair}.}
 }
 \value{
-A data frame containing propagated intervals and the Matrix Uncertainty Fraction (\code{muf}).
+A data frame containing intervals, estimand target, and Matrix Uncertainty Fraction (\code{muf}).
 }
 \description{
 Combines single-matrix sampling standard errors with empirical-Bayes or
-conformal-calibrated matrix uncertainty priors to construct matrix-aware
-confidence/prediction intervals.
+study-held-out (\code{empirical_loso}) calibrated discrepancy multipliers.
 }
 \examples{
 pr <- get_builtin_prior("pathway_dee2_recount3")
-propagate_interval(c(0.8, -0.4), c(0.1, 0.1), pr, method = "conformal")
+propagate_interval(c(0.8, -0.4), c(0.1, 0.1), pr, method = "empirical_loso")
 }

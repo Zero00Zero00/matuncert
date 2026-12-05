@@ -2,7 +2,7 @@
 % Please edit documentation in R/propagate.R
 \name{propagate_planning}
 \alias{propagate_planning}
-\title{Matrix-Aware Paired Sample-Size Planning and Power Tipping-Point}
+\title{Scenario and Tipping-Point Simulator for Paired Sample-Size Planning}
 \usage{
 propagate_planning(
   delta_obs,
@@ -21,11 +21,11 @@ propagate_planning(
 
 \item{sd_obs}{Observed standard deviation of within-donor paired changes.}
 
-\item{tau_delta}{Matrix uncertainty SD for the paired mean change.}
+\item{tau_delta}{Hypothetical shift SD for the paired mean change.}
 
-\item{tau_sd}{Matrix uncertainty SD for the paired SD (default \code{0}).}
+\item{tau_sd}{Hypothetical shift SD for the paired SD (default \code{0}).}
 
-\item{rho}{Correlation between matrix shifts in mean and paired SD (default \code{0}).}
+\item{rho}{Correlation between mean and paired-SD shifts in \code{[-1, 1]} (default \code{0}).}
 
 \item{power}{Target statistical power (default \code{0.80}).}
 
@@ -39,9 +39,9 @@ propagate_planning(
 List containing \code{n_nominal}, \code{n_robust_90}, \code{n_robust_95}, and \code{power_curve}.
 }
 \description{
-Propagates matrix uncertainty jointly into the paired mean change and paired
-standard deviation, accounting for their correlation \code{rho}, and computes
-a power tipping-point curve across attenuation levels.
+Explores sensitivity of projected paired sample size to user-supplied
+hypothetical shifts in the paired mean (\code{tau_delta}) and paired SD
+(\code{tau_sd}, correlation \code{rho}). Intended as a scenario simulator.
 }
 \examples{
 propagate_planning(delta_obs = 10.31, sd_obs = 5.72, tau_delta = 0.28, tau_sd = 0.15, rho = 0.85)

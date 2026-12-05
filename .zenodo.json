@@ -1,0 +1,27 @@
+{
+  "title": "matuncert v0.3.0: R package and core RNA-seq effect-reuse workflows",
+  "description": "Version 0.3.0 of the matuncert R package and the core reproducibility scripts for the study The quantitative reuse of public RNA-seq effects depends on the intended decision. The release includes the frozen R source tarball, tests and vignettes, and commands for the ARROW paired audit, UC and AD workflow comparisons, study-held-out discrepancy benchmark and Gaussian shared-offset simulation. Supplementary analysis inputs and outputs accompany the manuscript in Supplementary Data 7.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "mit",
+  "version": "0.3.0",
+  "creators": [
+    {
+      "name": "Xiao, Ningkun",
+      "affiliation": "Ural Federal University"
+    }
+  ],
+  "keywords": [
+    "RNA sequencing",
+    "reproducibility",
+    "uncertainty quantification",
+    "effect reuse"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Zero00Zero00/matuncert/releases/tag/v0.3.0",
+      "relation": "isIdenticalTo",
+      "resource_type": "software"
+    }
+  ]
+}

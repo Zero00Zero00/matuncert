@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: Please cite the version of this software used in your analysis.
+title: "matuncert: Quantifying and propagating matrix uncertainty in public RNA-seq effect reuse"
+type: software
+authors:
+  - family-names: Xiao
+    given-names: Ningkun
+version: 0.3.0
+license: MIT
+repository-code: "https://github.com/Zero00Zero00/matuncert"
+url: "https://github.com/Zero00Zero00/matuncert/releases/tag/v0.3.0"
+keywords:
+  - RNA sequencing
+  - reproducibility
+  - uncertainty quantification
+  - effect reuse

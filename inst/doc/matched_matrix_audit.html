@@ -356,12 +356,6 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 
 
-<div id="overview" class="section level2">
-<h2>Overview</h2>
-<p>When two or more processed expression matrices are available for the same sequencing libraries (for example, GEO deposited matrices, DEE2, recount3, or custom Salmon quantifications), <code>audit_matched_matrices()</code> quantifies the paired source gap and tests operational equivalence relative to a prespecified margin.</p>
-</div>
-<div id="comparing-simultaneous-intervals-and-global-iut" class="section level2">
-<h2>Comparing Simultaneous Intervals and Global IUT</h2>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true"></a><span class="kw">set.seed</span>(<span class="dv">2026</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true"></a>n_donors &lt;-<span class="st"> </span><span class="dv">40</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true"></a>n_pathways &lt;-<span class="st"> </span><span class="dv">10</span></span>
@@ -369,50 +363,112 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true"></a>                <span class="dt">nrow =</span> n_pathways,</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true"></a>                <span class="dt">dimnames =</span> <span class="kw">list</span>(<span class="kw">paste0</span>(<span class="st">&quot;HALLMARK_&quot;</span>, <span class="kw">seq_len</span>(n_pathways)),</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true"></a>                                <span class="kw">paste0</span>(<span class="st">&quot;Donor_&quot;</span>, <span class="kw">seq_len</span>(n_donors))))</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true"></a><span class="co"># Simulate small source shifts (0.05 SD) plus one large discrepancy (0.35 SD)</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true"></a>shifts &lt;-<span class="st"> </span><span class="kw">c</span>(<span class="kw">rep</span>(<span class="fl">0.05</span>, n_pathways <span class="op">-</span><span class="st"> </span><span class="dv">1</span>), <span class="fl">0.35</span>)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true"></a>mat_b &lt;-<span class="st"> </span>mat_a <span class="op">+</span><span class="st"> </span>shifts <span class="op">+</span><span class="st"> </span><span class="kw">matrix</span>(<span class="kw">rnorm</span>(n_pathways <span class="op">*</span><span class="st"> </span>n_donors, <span class="dv">0</span>, <span class="fl">0.15</span>),</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true"></a>                                 <span class="dt">nrow =</span> n_pathways, <span class="dt">dimnames =</span> <span class="kw">dimnames</span>(mat_a))</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true"></a>res_sim &lt;-<span class="st"> </span><span class="kw">audit_matched_matrices</span>(mat_a, mat_b, <span class="dt">margin =</span> <span class="fl">0.20</span>, <span class="dt">rule =</span> <span class="st">&quot;simultaneous_bonf&quot;</span>)</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true"></a>res_iut &lt;-<span class="st"> </span><span class="kw">audit_matched_matrices</span>(mat_a, mat_b, <span class="dt">margin =</span> <span class="fl">0.20</span>, <span class="dt">rule =</span> <span class="st">&quot;iut&quot;</span>)</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true"></a></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true"></a>res_sim[, <span class="kw">c</span>(<span class="st">&quot;feature&quot;</span>, <span class="st">&quot;gap&quot;</span>, <span class="st">&quot;lower&quot;</span>, <span class="st">&quot;upper&quot;</span>, <span class="st">&quot;decision&quot;</span>)]</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true"></a><span class="co">#&gt;                 feature        gap        lower      upper decision</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true"></a><span class="co">#&gt; HALLMARK_1   HALLMARK_1 0.10081888  0.030234207 0.17140356   inside</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true"></a><span class="co">#&gt; HALLMARK_2   HALLMARK_2 0.04707466 -0.015699567 0.10984888   inside</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true"></a><span class="co">#&gt; HALLMARK_3   HALLMARK_3 0.06549980  0.001866427 0.12913316   inside</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true"></a><span class="co">#&gt; HALLMARK_4   HALLMARK_4 0.05563048 -0.008223873 0.11948484   inside</span></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true"></a><span class="co">#&gt; HALLMARK_5   HALLMARK_5 0.06446176 -0.004991623 0.13391514   inside</span></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true"></a><span class="co">#&gt; HALLMARK_6   HALLMARK_6 0.03725513 -0.036926791 0.11143705   inside</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true"></a><span class="co">#&gt; HALLMARK_7   HALLMARK_7 0.02803393 -0.039500282 0.09556814   inside</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true"></a><span class="co">#&gt; HALLMARK_8   HALLMARK_8 0.10176310  0.023724068 0.17980213   inside</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true"></a><span class="co">#&gt; HALLMARK_9   HALLMARK_9 0.02073332 -0.047198063 0.08866471   inside</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true"></a><span class="co">#&gt; HALLMARK_10 HALLMARK_10 0.34362593  0.263763711 0.42348816  outside</span></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true"></a><span class="kw">table</span>(<span class="dt">Simultaneous =</span> res_sim<span class="op">$</span>decision, <span class="dt">IUT =</span> res_iut<span class="op">$</span>decision)</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true"></a><span class="co">#&gt;             IUT</span></span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true"></a><span class="co">#&gt; Simultaneous inside outside</span></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true"></a><span class="co">#&gt;      inside       9       0</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true"></a><span class="co">#&gt;      outside      0       1</span></span></code></pre></div>
-</div>
-<div id="exporting-a-box-2-compliant-report" class="section level2">
-<h2>Exporting a Box 2 Compliant Report</h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true"></a>rep_lines &lt;-<span class="st"> </span><span class="kw">export_box2_report</span>(</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true"></a>  <span class="dt">meta_info =</span> <span class="kw">list</span>(</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true"></a>    <span class="dt">sources =</span> <span class="st">&quot;DEE2 vs recount3 (matched libraries)&quot;</span>,</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true"></a>    <span class="dt">units =</span> <span class="st">&quot;Hallmark reference SD&quot;</span>,</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true"></a>    <span class="dt">decision =</span> <span class="st">&quot;Equivalence within +/-0.20 SD&quot;</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true"></a>  ),</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true"></a>  <span class="dt">audit_res =</span> res_sim</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true"></a>)</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true"></a><span class="kw">cat</span>(rep_lines, <span class="dt">sep =</span> <span class="st">&quot;</span><span class="ch">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true"></a><span class="co">#&gt; ## Box 2 Matrix Uncertainty Audit Report</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true"></a><span class="co">#&gt; - **Source matrices**: DEE2 vs recount3 (matched libraries)</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true"></a><span class="co">#&gt; - **Units &amp; reference**: Hallmark reference SD</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true"></a><span class="co">#&gt; - **Reuse decision**: Equivalence within +/-0.20 SD</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true"></a><span class="co">#&gt; - **Features evaluated**: 10</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true"></a><span class="co">#&gt; - **Decision counts**: inside=9, outside=1</span></span></code></pre></div>
-</div>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true"></a>shifts &lt;-<span class="st"> </span><span class="kw">c</span>(<span class="kw">rep</span>(<span class="fl">0.05</span>, n_pathways <span class="op">-</span><span class="st"> </span><span class="dv">1</span>), <span class="fl">0.35</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true"></a>mat_b &lt;-<span class="st"> </span>mat_a <span class="op">+</span><span class="st"> </span>shifts <span class="op">+</span><span class="st"> </span><span class="kw">matrix</span>(<span class="kw">rnorm</span>(n_pathways <span class="op">*</span><span class="st"> </span>n_donors, <span class="dv">0</span>, <span class="fl">0.15</span>),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true"></a>                                 <span class="dt">nrow =</span> n_pathways, <span class="dt">dimnames =</span> <span class="kw">dimnames</span>(mat_a))</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true"></a>res_sim &lt;-<span class="st"> </span><span class="kw">audit_matched_matrices</span>(mat_a, mat_b, <span class="dt">margin =</span> <span class="fl">0.20</span>, <span class="dt">rule =</span> <span class="st">&quot;simultaneous_bonf&quot;</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true"></a>                                  <span class="dt">protected_family =</span> <span class="kw">paste0</span>(<span class="st">&quot;HALLMARK_&quot;</span>, <span class="kw">seq_len</span>(n_pathways)))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true"></a>res_iut &lt;-<span class="st"> </span><span class="kw">audit_matched_matrices</span>(mat_a, mat_b, <span class="dt">margin =</span> <span class="fl">0.20</span>, <span class="dt">rule =</span> <span class="st">&quot;iut&quot;</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true"></a>                                  <span class="dt">protected_family =</span> <span class="kw">paste0</span>(<span class="st">&quot;HALLMARK_&quot;</span>, <span class="kw">seq_len</span>(n_pathways)))</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true"></a>res_sim<span class="op">$</span>endpoints[, <span class="kw">c</span>(<span class="st">&quot;feature&quot;</span>, <span class="st">&quot;gap&quot;</span>, <span class="st">&quot;lower_bonf&quot;</span>, <span class="st">&quot;upper_bonf&quot;</span>, <span class="st">&quot;decision_bonf&quot;</span>)]</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true"></a><span class="co">#&gt;        feature        gap   lower_bonf upper_bonf decision_bonf</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true"></a><span class="co">#&gt; 1   HALLMARK_1 0.10081888  0.030234207 0.17140356        inside</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true"></a><span class="co">#&gt; 2   HALLMARK_2 0.04707466 -0.015699567 0.10984888        inside</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true"></a><span class="co">#&gt; 3   HALLMARK_3 0.06549980  0.001866427 0.12913316        inside</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true"></a><span class="co">#&gt; 4   HALLMARK_4 0.05563048 -0.008223873 0.11948484        inside</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true"></a><span class="co">#&gt; 5   HALLMARK_5 0.06446176 -0.004991623 0.13391514        inside</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true"></a><span class="co">#&gt; 6   HALLMARK_6 0.03725513 -0.036926791 0.11143705        inside</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true"></a><span class="co">#&gt; 7   HALLMARK_7 0.02803393 -0.039500282 0.09556814        inside</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true"></a><span class="co">#&gt; 8   HALLMARK_8 0.10176310  0.023724068 0.17980213        inside</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true"></a><span class="co">#&gt; 9   HALLMARK_9 0.02073332 -0.047198063 0.08866471        inside</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true"></a><span class="co">#&gt; 10 HALLMARK_10 0.34362593  0.263763711 0.42348816       outside</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true"></a>res_sim<span class="op">$</span>study_summary</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true"></a><span class="co">#&gt; $rule</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true"></a><span class="co">#&gt; [1] &quot;simultaneous_bonf&quot;</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true"></a><span class="co">#&gt; $margin</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true"></a><span class="co">#&gt; [1] 0.2</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true"></a><span class="co">#&gt; $alpha</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true"></a><span class="co">#&gt; [1] 0.05</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true"></a><span class="co">#&gt; $n_donors</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true"></a><span class="co">#&gt; [1] 40</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true"></a><span class="co">#&gt; $m_family</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true"></a><span class="co">#&gt; [1] 10</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true"></a><span class="co">#&gt; $n_inside_bonf</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true"></a><span class="co">#&gt; [1] 9</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true"></a><span class="co">#&gt; $n_outside_bonf</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true"></a><span class="co">#&gt; [1] 1</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true"></a><span class="co">#&gt; $n_indeterminate_bonf</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true"></a><span class="co">#&gt; [1] 0</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true"></a><span class="co">#&gt; $n_unavailable</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true"></a><span class="co">#&gt; [1] 0</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true"></a><span class="co">#&gt; $iut_all_inside</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true"></a><span class="co">#&gt; [1] FALSE</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true"></a><span class="co">#&gt; $study_decision</span></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true"></a><span class="co">#&gt; [1] &quot;outside&quot;</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true"></a>res_iut<span class="op">$</span>study_summary</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true"></a><span class="co">#&gt; $rule</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true"></a><span class="co">#&gt; [1] &quot;iut&quot;</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true"></a><span class="co">#&gt; $margin</span></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true"></a><span class="co">#&gt; [1] 0.2</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true"></a><span class="co">#&gt; $alpha</span></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true"></a><span class="co">#&gt; [1] 0.05</span></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true"></a><span class="co">#&gt; $n_donors</span></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true"></a><span class="co">#&gt; [1] 40</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true"></a><span class="co">#&gt; $m_family</span></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true"></a><span class="co">#&gt; [1] 10</span></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true"></a><span class="co">#&gt; $n_inside_bonf</span></span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true"></a><span class="co">#&gt; [1] 9</span></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true"></a><span class="co">#&gt; $n_outside_bonf</span></span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true"></a><span class="co">#&gt; [1] 1</span></span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true"></a><span class="co">#&gt; $n_indeterminate_bonf</span></span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true"></a><span class="co">#&gt; [1] 0</span></span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true"></a><span class="co">#&gt; $n_unavailable</span></span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true"></a><span class="co">#&gt; [1] 0</span></span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true"></a><span class="co">#&gt; $iut_all_inside</span></span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true"></a><span class="co">#&gt; [1] FALSE</span></span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true"></a><span class="co">#&gt; </span></span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true"></a><span class="co">#&gt; $study_decision</span></span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true"></a><span class="co">#&gt; [1] &quot;outside&quot;</span></span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true"></a></span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true"></a>rep_lines &lt;-<span class="st"> </span><span class="kw">export_box2_report</span>(</span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true"></a>  <span class="dt">meta_info =</span> <span class="kw">list</span>(</span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true"></a>    <span class="dt">mode =</span> <span class="st">&quot;matched_audit&quot;</span>,</span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true"></a>    <span class="dt">sources =</span> <span class="st">&quot;DEE2 vs recount3 (matched libraries)&quot;</span>,</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true"></a>    <span class="dt">units =</span> <span class="st">&quot;Hallmark reference SD&quot;</span>,</span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true"></a>    <span class="dt">decision =</span> <span class="st">&quot;Equivalence within +/-0.20 SD&quot;</span></span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true"></a>  ),</span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true"></a>  <span class="dt">audit_res =</span> res_sim</span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true"></a>)</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true"></a><span class="kw">cat</span>(rep_lines, <span class="dt">sep =</span> <span class="st">&quot;</span><span class="ch">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true"></a><span class="co">#&gt; ## Box 2 Matrix Uncertainty Audit Report</span></span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true"></a><span class="co">#&gt; - **Analysis mode**: matched_audit</span></span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true"></a><span class="co">#&gt; - **Source matrices / releases**: DEE2 vs recount3 (matched libraries)</span></span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true"></a><span class="co">#&gt; - **Units &amp; reference mode**: Hallmark reference SD</span></span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true"></a><span class="co">#&gt; - **Reuse decision &amp; tolerance**: Equivalence within +/-0.20 SD</span></span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true"></a><span class="co">#&gt; - **Protected family size**: 10 (unavailable: 0)</span></span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true"></a><span class="co">#&gt; - **Bonferroni familywise counts**: inside=9, outside=1, indeterminate=0</span></span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true"></a><span class="co">#&gt; - **Study decision (simultaneous_bonf)**: outside</span></span></code></pre></div>
 
 
 

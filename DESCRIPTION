@@ -1,12 +1,12 @@
 Package: matuncert
 Title: Quantifying and Propagating Matrix Uncertainty in Public RNA-Seq
         Effect Reuse
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: person("Ningkun", "Xiao", email = "Fellones.zero@gmail.com", role = c("aut", "cre"))
-Description: Provides matched-library matrix auditing, empirical-Bayes and conformal
-    matrix uncertainty prior estimation, and automatic uncertainty propagation for
-    thresholding, random-effects meta-analysis, and paired sample-size planning
-    when reusing RNA-seq effect sizes from public expression matrices.
+Description: Provides matched-library matrix auditing, empirical-Bayes and
+    study-held-out empirical calibration of matrix discrepancy priors, and
+    uncertainty propagation for intervals, signed threshold retention, and
+    sensitivity analysis in meta-analysis and paired sample-size planning.
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
@@ -16,6 +16,6 @@ Imports: stats, utils
 Suggests: testthat (>= 3.0.0), knitr, rmarkdown
 VignetteBuilder: knitr
 NeedsCompilation: no
-Packaged: 2026-12-03 04:46:50 UTC; h3021
+Packaged: 2026-12-04 11:46:44 UTC; h3021
 Author: Ningkun Xiao [aut, cre]
 Maintainer: Ningkun Xiao <Fellones.zero@gmail.com>

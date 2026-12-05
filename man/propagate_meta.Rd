@@ -2,7 +2,7 @@
 % Please edit documentation in R/propagate.R
 \name{propagate_meta}
 \alias{propagate_meta}
-\title{Matrix-Aware Random-Effects Meta-Analysis (DerSimonian-Laird)}
+\title{Experimental Sensitivity Tool for Mixed-Matrix Random-Effects Meta-Analysis}
 \usage{
 propagate_meta(
   yi,
@@ -12,6 +12,7 @@ propagate_meta(
   tau2_mat = 0,
   tau2_ref = 0,
   propagate_all = FALSE,
+  method = c("reml_hksj", "dl_z"),
   alpha = 0.05
 )
 }
@@ -24,21 +25,24 @@ propagate_meta(
 
 \item{ref_source}{Optional reference matrix source receiving zero added matrix variance.}
 
-\item{tau2_mat}{Numeric scalar or vector of matrix uncertainty variances.}
+\item{tau2_mat}{Numeric scalar or vector of matrix discrepancy variances.}
 
 \item{tau2_ref}{Numeric scalar or vector of reference-scale estimation variances (default \code{0}).}
 
 \item{propagate_all}{Logical; if \code{TRUE}, add \code{tau2_mat} to all studies.}
 
+\item{method}{Pooling/CI method: \code{"reml_hksj"} (default) or \code{"dl_z"}.}
+
 \item{alpha}{Significance level (default \code{0.05}).}
 }
 \value{
-List comparing \code{standard} DerSimonian-Laird and \code{mupi} matrix-aware fits.
+List comparing \code{standard} and \code{mupi} fits.
 }
 \description{
-Propagates matrix uncertainty and reference-scale estimation variance into
-random-effects meta-analysis when pooling studies from heterogeneous public matrices.
-Most impactful in low-to-moderate biological heterogeneity regimes.
+Compares standard pooling against variance-propagated pooling under either
+\code{reml_hksj} (REML + modified Hartung-Knapp-Sidik-Jonkman) or \code{dl_z}.
+Marked experimental: diagonal variance inflation does not remove shared
+source-level mean bias.
 }
 \examples{
 propagate_meta(c(0.2, 0.25, 0.42, 0.39), rep(0.01, 4),

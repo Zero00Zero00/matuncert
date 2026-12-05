@@ -2,25 +2,29 @@
 % Please edit documentation in R/audit.R
 \name{export_box2_report}
 \alias{export_box2_report}
-\title{Export Box 2 Standardized Matrix Uncertainty Reporting Summary}
+\title{Export Standardized Matrix Uncertainty Reporting Summary}
 \usage{
 export_box2_report(meta_info, audit_res)
 }
 \arguments{
-\item{meta_info}{Named list containing \code{sources}, \code{units}, and \code{decision}.}
+\item{meta_info}{Named list with optional fields: \code{mode}, \code{sources},
+\code{releases}, \code{units}, \code{reference_mode}, \code{decision}, \code{tolerance}.}
 
-\item{audit_res}{Output data frame from \code{propagate_*} or \code{audit_matched_matrices}.}
+\item{audit_res}{Output from \code{propagate_*()} or \code{audit_matched_matrices()}.}
 }
 \value{
 Character vector of Markdown lines.
 }
 \description{
-Generates a standardized Markdown reporting block following Box 2 guidelines
-for transparent disclosure of matrix uncertainty when borrowing RNA-seq effects.
+Generates a Markdown reporting block aligned with available metadata and
+\code{matuncert} outputs, distinguishing matched-library audits from
+single-matrix empirical predictions and dynamically reading \code{mrsp_cutoff}.
 }
 \examples{
 pr <- get_builtin_prior("gene_seqc_log2")
-res <- propagate_threshold(c(-1.0, -0.6), c(0.08, 0.09), log2(1.5), pr, direction = "negative")
-info <- list(sources = "Deposited vs SEQC", units = "log2FC", decision = "1.5-fold")
+res <- propagate_threshold(c(-1.0, -0.6), c(0.08, 0.09), log2(1.5), pr,
+                           direction = "negative", mrsp_cutoff = 0.85)
+info <- list(mode = "single_matrix_prediction", sources = "Deposited vs SEQC",
+             units = "log2FC", decision = "1.5-fold cutoff")
 cat(export_box2_report(info, res), sep = "\n")
 }

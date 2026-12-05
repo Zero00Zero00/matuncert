@@ -2,7 +2,7 @@
 % Please edit documentation in R/prior.R
 \name{get_builtin_prior}
 \alias{get_builtin_prior}
-\title{Retrieve a Built-in Source-Pair Stratified Matrix Uncertainty Prior}
+\title{Retrieve a Built-in Source-Pair Stratified Matrix Discrepancy Prior}
 \usage{
 get_builtin_prior(
   name = c("pathway_dee2_recount3", "pathway_ncbi_ood", "gene_deseq2_lfc",
@@ -18,7 +18,7 @@ get_builtin_prior(
 A \code{matuncert_prior} object.
 }
 \description{
-Returns one of the pre-calibrated empirical matrix uncertainty priors bundled
+Returns one of the pre-calibrated empirical matrix discrepancy priors bundled
 with \pkg{matuncert}, stratified by public resource pair and effect scale.
 }
 \examples{

@@ -1,0 +1,6 @@
+^\.github$
+^\.zenodo\.json$
+^CITATION\.cff$
+^dist$
+^reproducibility$
+^LICENSE\.md$

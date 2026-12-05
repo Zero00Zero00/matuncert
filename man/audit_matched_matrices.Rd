@@ -2,38 +2,44 @@
 % Please edit documentation in R/audit.R
 \name{audit_matched_matrices}
 \alias{audit_matched_matrices}
-\title{Audit Matched-Library Matrices with Simultaneous and IUT Equivalence Rules}
+\title{Audit Matched-Library Donor-Level Paired Effects}
 \usage{
 audit_matched_matrices(
   mat_a,
   mat_b,
   margin = 0.2,
   alpha = 0.05,
-  rule = c("simultaneous_bonf", "iut")
+  rule = c("simultaneous_bonf", "iut"),
+  protected_family = NULL
 )
 }
 \arguments{
-\item{mat_a}{Numeric matrix (features x samples) from source A.}
+\item{mat_a}{Numeric matrix (features x independent donor contrasts) from source A.}
 
-\item{mat_b}{Numeric matrix (features x samples) from source B.}
+\item{mat_b}{Numeric matrix (features x independent donor contrasts) from source B.}
 
 \item{margin}{Operational equivalence margin (default \code{0.20}).}
 
 \item{alpha}{Familywise or marginal alpha (default \code{0.05}).}
 
 \item{rule}{One of \code{"simultaneous_bonf"} or \code{"iut"}.}
+
+\item{protected_family}{Optional character vector of all prespecified features.}
 }
 \value{
-Data frame of per-feature gaps, intervals, and equivalence decisions.
+A list with \code{endpoints} (data frame) and \code{study_summary} (list).
 }
 \description{
-Evaluates paired source gaps across matched libraries and classifies each
-feature as \code{"inside"}, \code{"outside"}, or \code{"indeterminate"}
-relative to an operational equivalence margin.
+Evaluates paired source gaps (\code{mat_b - mat_a}) from matched donor-level
+contrasts (each column is an independent donor contrast), handles prespecified
+\code{protected_family} unavailable endpoints, and cleanly separates
+Bonferroni simultaneous family intervals from global IUT equivalence testing.
 }
 \examples{
 set.seed(1)
-A <- matrix(stats::rnorm(100), nrow = 5, dimnames = list(paste0("P", 1:5), paste0("S", 1:20)))
+A <- matrix(stats::rnorm(100), nrow = 5, dimnames = list(paste0("P", 1:5), paste0("D", 1:20)))
 B <- A + matrix(stats::rnorm(100, 0.02, 0.05), nrow = 5, dimnames = dimnames(A))
-audit_matched_matrices(A, B, margin = 0.20, rule = "iut")
+res <- audit_matched_matrices(A, B, margin = 0.20, rule = "simultaneous_bonf",
+                              protected_family = paste0("P", 1:6))
+res$study_summary
 }
